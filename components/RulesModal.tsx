@@ -1,0 +1,55 @@
+"use client";
+
+import { PlusIcon } from "./Icons";
+import { Modal } from "./Modal";
+
+type RulesModalProps = {
+  open: boolean;
+  onClose: () => void;
+};
+
+export function RulesModal({ open, onClose }: RulesModalProps) {
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      eyebrow="Instrucciones"
+      title="Cómo se juega"
+    >
+      <p className="text-[0.92rem] leading-[1.75] text-ivory/75">
+        Este truco es algo especial: no cambian sus reglas, pero pueden
+        condicionar la partida. Mientras se mezcla, antes de comenzar la mano,
+        se toca el mazo especial y se lee en voz alta la regla. Esta se debe
+        cumplir o habrá una prenda; estas suelen incluir tomar algún tipo de
+        bebida, pero no se limita solo a esto, sino que también{" "}
+        <span className="text-ivory">podés crear o editar tus propios mazos</span>{" "}
+        agregando las condiciones y prendas que quieras. Para esto, tocá el
+        botón{" "}
+        <span
+          className="mx-0.5 inline-flex translate-y-[1px] items-center justify-center rounded-full border border-gold-300/45 text-gold-200 align-middle shadow-[inset_0_1px_1px_rgba(255,228,184,0.18),inset_0_-2px_4px_rgba(0,0,0,0.55),0_3px_6px_-3px_rgba(0,0,0,0.7)]"
+          style={{
+            height: "1.6rem",
+            width: "1.6rem",
+            backgroundImage:
+              "linear-gradient(145deg, rgba(98,65,40,0.98), rgba(58,34,20,0.98) 48%, rgba(28,15,8,0.98))",
+          }}
+          aria-hidden="true"
+        >
+          <PlusIcon className="h-3.5 w-3.5" strokeWidth={2.4} />
+        </span>{" "}
+        que está arriba a la derecha junto a estas indicaciones: ahí vas a poder
+        guardar tus nuevos mazos o modificar el mazo base. El límite de cartas
+        por mazo es de 60; podés agregar, editar o borrar cualquier carta del
+        mazo. ¡Ideá tus mejores prendas y disfrutá del juego!
+      </p>
+
+      <button
+        type="button"
+        onClick={onClose}
+        className="btn-gold mt-5 w-full"
+      >
+        Entendido
+      </button>
+    </Modal>
+  );
+}

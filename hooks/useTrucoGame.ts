@@ -2,14 +2,25 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { CARTAS_RETRUCA, TOTAL_CARTAS } from "@/lib/cards";
+import { CARTAS_RETRUCA } from "@/lib/cards";
+import {
+  MAZO_ACTIVO_STORAGE_KEY,
+  MAZO_BASE_ID,
+  MAZOS_STORAGE_KEY,
+  MAX_CARTAS_POR_MAZO,
+  crearMazoBase,
+  generarIdMazo,
+  mazosPorDefecto,
+  normalizarMazos,
+  type Mazo,
+} from "@/lib/decks";
 import {
   cuadradosMalas,
   esPuntosObjetivo,
   limitar,
   type PuntosObjetivo,
 } from "@/lib/game";
-import { nuevoOrdenDeMazo } from "@/lib/shuffle";
+import { mezclar } from "@/lib/shuffle";
 
 const STORAGE_KEY = "retruca-y-toma-state";
 
@@ -20,21 +31,19 @@ export type GameState = {
   nosotros: number;
   ellos: number;
   puntosObjetivo: PuntosObjetivo;
-  deck: number[];
+  deck: string[];
+  deckMazoId: string;
   currentIndex: number;
   started: boolean;
 };
-
-function ordenBase(): number[] {
-  return Array.from({ length: TOTAL_CARTAS }, (_, indice) => indice);
-}
 
 function estadoInicial(): GameState {
   return {
     nosotros: 0,
     ellos: 0,
     puntosObjetivo: 30,
-    deck: ordenBase(),
+    deck: [],
+    deckMazoId: "",
     currentIndex: 0,
     started: false,
   };
@@ -44,29 +53,30 @@ function numeroSeguro(valor: unknown): number {
   return typeof valor === "number" && Number.isFinite(valor) ? valor : 0;
 }
 
-function mazoValido(valor: unknown): number[] | null {
-  if (!Array.isArray(valor) || valor.length !== TOTAL_CARTAS) return null;
-
-  const vistos = new Set<number>();
-  for (const carta of valor) {
-    if (
-      typeof carta !== "number" ||
-      !Number.isInteger(carta) ||
-      carta < 0 ||
-      carta >= TOTAL_CARTAS ||
-      vistos.has(carta)
-    ) {
-      return null;
-    }
-    vistos.add(carta);
-  }
-
-  return valor as number[];
+function cartasValidas(valor: unknown): string[] | null {
+  if (!Array.isArray(valor)) return null;
+  if (!valor.every((carta) => typeof carta === "string")) return null;
+  return valor as string[];
 }
 
-function normalizarEstado(valor: unknown): GameState {
+function estadoConMazo(mazo: Mazo): GameState {
+  return {
+    ...estadoInicial(),
+    deck: mezclar(mazo.cartas),
+    deckMazoId: mazo.id,
+  };
+}
+
+function normalizarEstado(
+  valor: unknown,
+  mazos: Mazo[],
+  mazoActivoId: string,
+): GameState {
+  const activo = mazos.find((mazo) => mazo.id === mazoActivoId) ?? mazos[0];
+  const base = estadoConMazo(activo);
+
   if (typeof valor !== "object" || valor === null) {
-    return { ...estadoInicial(), deck: nuevoOrdenDeMazo() };
+    return base;
   }
 
   const guardado = valor as Record<string, unknown>;
@@ -74,41 +84,72 @@ function normalizarEstado(valor: unknown): GameState {
     ? guardado.puntosObjetivo
     : 30;
 
-  const deck = mazoValido(guardado.deck) ?? nuevoOrdenDeMazo();
-  const started = guardado.started === true;
+  const deckGuardado = cartasValidas(guardado.deck);
+  const deck =
+    guardado.deckMazoId === activo.id && deckGuardado
+      ? deckGuardado
+      : base.deck;
+  const started = guardado.started === true && deck.length > 0;
 
   return {
     nosotros: limitar(Math.round(numeroSeguro(guardado.nosotros)), 0, puntosObjetivo),
     ellos: limitar(Math.round(numeroSeguro(guardado.ellos)), 0, puntosObjetivo),
     puntosObjetivo,
     deck,
+    deckMazoId: activo.id,
     started,
     currentIndex: started
-      ? limitar(Math.round(numeroSeguro(guardado.currentIndex)), 0, TOTAL_CARTAS - 1)
+      ? limitar(Math.round(numeroSeguro(guardado.currentIndex)), 0, deck.length - 1)
       : 0,
   };
 }
 
-function estadoConMazoNuevo(): GameState {
-  return { ...estadoInicial(), deck: nuevoOrdenDeMazo() };
-}
-
 export function useTrucoGame() {
   const [state, setState] = useState<GameState>(estadoInicial);
+  const [mazos, setMazos] = useState<Mazo[]>(mazosPorDefecto);
+  const [mazoActivoId, setMazoActivoId] = useState<string>(MAZO_BASE_ID);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
+    let mazosCargados = mazosPorDefecto();
+    let activoId = MAZO_BASE_ID;
+
+    try {
+      const guardadoMazos = window.localStorage.getItem(MAZOS_STORAGE_KEY);
+      if (guardadoMazos) {
+        mazosCargados = normalizarMazos(JSON.parse(guardadoMazos));
+      }
+
+      const guardadoActivo = window.localStorage.getItem(
+        MAZO_ACTIVO_STORAGE_KEY,
+      );
+      if (
+        guardadoActivo &&
+        mazosCargados.some((mazo) => mazo.id === guardadoActivo)
+      ) {
+        activoId = guardadoActivo;
+      }
+    } catch {
+      mazosCargados = mazosPorDefecto();
+      activoId = MAZO_BASE_ID;
+    }
+
+    const activo =
+      mazosCargados.find((mazo) => mazo.id === activoId) ?? mazosCargados[0];
+
     let siguiente: GameState;
 
     try {
       const guardado = window.localStorage.getItem(STORAGE_KEY);
       siguiente = guardado
-        ? normalizarEstado(JSON.parse(guardado))
-        : estadoConMazoNuevo();
+        ? normalizarEstado(JSON.parse(guardado), mazosCargados, activo.id)
+        : estadoConMazo(activo);
     } catch {
-      siguiente = estadoConMazoNuevo();
+      siguiente = estadoConMazo(activo);
     }
 
+    setMazos(mazosCargados);
+    setMazoActivoId(activo.id);
     setState(siguiente);
     setHydrated(true);
   }, []);
@@ -122,6 +163,31 @@ export function useTrucoGame() {
       // El juego sigue funcionando aunque el navegador bloquee el almacenamiento.
     }
   }, [state, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+
+    try {
+      window.localStorage.setItem(MAZOS_STORAGE_KEY, JSON.stringify(mazos));
+    } catch {
+      // Persistencia opcional.
+    }
+  }, [mazos, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+
+    try {
+      window.localStorage.setItem(MAZO_ACTIVO_STORAGE_KEY, mazoActivoId);
+    } catch {
+      // Persistencia opcional.
+    }
+  }, [mazoActivoId, hydrated]);
+
+  const mazoActivo = useMemo(
+    () => mazos.find((mazo) => mazo.id === mazoActivoId) ?? mazos[0],
+    [mazos, mazoActivoId],
+  );
 
   const sumarPunto = useCallback((equipo: Equipo) => {
     setState((previo) => {
@@ -151,28 +217,25 @@ export function useTrucoGame() {
       nosotros: 0,
       ellos: 0,
       puntosObjetivo: previo.puntosObjetivo,
-      deck: nuevoOrdenDeMazo(),
+      deck: mezclar(mazoActivo.cartas),
+      deckMazoId: mazoActivo.id,
       currentIndex: 0,
       started: false,
     }));
-  }, []);
+  }, [mazoActivo]);
 
   const tirarCarta = useCallback(() => {
     setState((previo) => {
+      if (previo.deck.length === 0) return previo;
+
       if (!previo.started) {
-        return {
-          ...previo,
-          started: true,
-          currentIndex: 0,
-          deck:
-            previo.deck.length === TOTAL_CARTAS ? previo.deck : nuevoOrdenDeMazo(),
-        };
+        return { ...previo, started: true, currentIndex: 0 };
       }
 
-      if (previo.currentIndex >= TOTAL_CARTAS - 1) {
+      if (previo.currentIndex >= previo.deck.length - 1) {
         return {
           ...previo,
-          deck: nuevoOrdenDeMazo(),
+          deck: mezclar(previo.deck),
           currentIndex: 0,
         };
       }
@@ -181,10 +244,193 @@ export function useTrucoGame() {
     });
   }, []);
 
-  const cartaActual =
-    state.started && state.deck.length === TOTAL_CARTAS
-      ? CARTAS_RETRUCA[state.deck[state.currentIndex]] ?? null
-      : null;
+  const jugarConMazo = useCallback(
+    (id: string) => {
+      const mazo = mazos.find((candidato) => candidato.id === id);
+      if (!mazo) return;
+
+      setMazoActivoId(mazo.id);
+      setState((previo) => ({
+        ...previo,
+        deck: mezclar(mazo.cartas),
+        deckMazoId: mazo.id,
+        currentIndex: 0,
+        started: false,
+      }));
+    },
+    [mazos],
+  );
+
+  const crearMazo = useCallback(
+    (nombre: string, cartasIniciales: string[] = []) => {
+      const id = generarIdMazo();
+      const nombreLimpio = nombre.trim().slice(0, 48) || "Mazo sin nombre";
+      const cartas = cartasIniciales
+        .map((carta) => carta.trim())
+        .filter((carta) => carta.length > 0)
+        .slice(0, MAX_CARTAS_POR_MAZO);
+
+      setMazos((previo) => [
+        ...previo,
+        { id, nombre: nombreLimpio, cartas },
+      ]);
+
+      return id;
+    },
+    [],
+  );
+
+  const renombrarMazo = useCallback((id: string, nombre: string) => {
+    const nombreLimpio = nombre.trim().slice(0, 48);
+    if (!nombreLimpio) return;
+
+    setMazos((previo) =>
+      previo.map((mazo) =>
+        mazo.id === id ? { ...mazo, nombre: nombreLimpio } : mazo,
+      ),
+    );
+  }, []);
+
+  const eliminarMazo = useCallback(
+    (id: string) => {
+      if (id === MAZO_BASE_ID) return;
+
+      const restantes = mazos.filter((mazo) => mazo.id !== id);
+
+      if (id === mazoActivoId) {
+        const respaldo =
+          restantes.find((mazo) => mazo.id === MAZO_BASE_ID) ?? restantes[0];
+
+        setMazoActivoId(respaldo.id);
+        setState((previo) => ({
+          ...previo,
+          deck: mezclar(respaldo.cartas),
+          deckMazoId: respaldo.id,
+          currentIndex: 0,
+          started: false,
+        }));
+      }
+
+      setMazos(restantes);
+    },
+    [mazos, mazoActivoId],
+  );
+
+  const agregarCarta = useCallback(
+    (id: string, texto: string) => {
+      const limpio = texto.trim().slice(0, 280);
+      if (!limpio) return false;
+
+      const mazo = mazos.find((candidato) => candidato.id === id);
+      if (!mazo || mazo.cartas.length >= MAX_CARTAS_POR_MAZO) return false;
+
+      const cartas = [...mazo.cartas, limpio];
+
+      setMazos((previo) =>
+        previo.map((candidato) =>
+          candidato.id === id ? { ...candidato, cartas } : candidato,
+        ),
+      );
+
+      if (id === mazoActivoId) {
+        setState((previo) => ({
+          ...previo,
+          deck: mezclar(cartas),
+          deckMazoId: id,
+          currentIndex: 0,
+          started: false,
+        }));
+      }
+
+      return true;
+    },
+    [mazos, mazoActivoId],
+  );
+
+  const editarCarta = useCallback(
+    (id: string, indice: number, texto: string) => {
+      const limpio = texto.trim().slice(0, 280);
+      if (!limpio) return false;
+
+      const mazo = mazos.find((candidato) => candidato.id === id);
+      if (!mazo || indice < 0 || indice >= mazo.cartas.length) return false;
+
+      const cartas = mazo.cartas.map((carta, posicion) =>
+        posicion === indice ? limpio : carta,
+      );
+
+      setMazos((previo) =>
+        previo.map((candidato) =>
+          candidato.id === id ? { ...candidato, cartas } : candidato,
+        ),
+      );
+
+      if (id === mazoActivoId) {
+        setState((previo) => ({
+          ...previo,
+          deck: mezclar(cartas),
+          deckMazoId: id,
+          currentIndex: 0,
+          started: false,
+        }));
+      }
+
+      return true;
+    },
+    [mazos, mazoActivoId],
+  );
+
+  const borrarCarta = useCallback(
+    (id: string, indice: number) => {
+      const mazo = mazos.find((candidato) => candidato.id === id);
+      if (!mazo || indice < 0 || indice >= mazo.cartas.length) return;
+
+      const cartas = mazo.cartas.filter(
+        (_, posicion) => posicion !== indice,
+      );
+
+      setMazos((previo) =>
+        previo.map((candidato) =>
+          candidato.id === id ? { ...candidato, cartas } : candidato,
+        ),
+      );
+
+      if (id === mazoActivoId) {
+        setState((previo) => ({
+          ...previo,
+          deck: mezclar(cartas),
+          deckMazoId: id,
+          currentIndex: 0,
+          started: false,
+        }));
+      }
+    },
+    [mazos, mazoActivoId],
+  );
+
+  const restaurarMazoBase = useCallback(() => {
+    const cartas = [...CARTAS_RETRUCA];
+
+    setMazos((previo) =>
+      previo.map((mazo) =>
+        mazo.id === MAZO_BASE_ID ? { ...mazo, cartas } : mazo,
+      ),
+    );
+
+    if (mazoActivoId === MAZO_BASE_ID) {
+      setState((previo) => ({
+        ...previo,
+        deck: mezclar(cartas),
+        deckMazoId: MAZO_BASE_ID,
+        currentIndex: 0,
+        started: false,
+      }));
+    }
+  }, [mazoActivoId]);
+
+  const cartaActual = state.started
+    ? state.deck[state.currentIndex] ?? null
+    : null;
 
   const numeroCarta = state.started ? state.currentIndex + 1 : 0;
 
@@ -201,9 +447,12 @@ export function useTrucoGame() {
   return {
     ...state,
     hydrated,
+    mazos,
+    mazoActivoId,
+    mazoActivo,
     cartaActual,
     numeroCarta,
-    totalCartas: TOTAL_CARTAS,
+    totalCartas: state.deck.length,
     cuadradosMalas: cuadradosMalas(state.puntosObjetivo),
     ganador,
     sumarPunto,
@@ -211,5 +460,13 @@ export function useTrucoGame() {
     cambiarObjetivo,
     reiniciarPartida,
     tirarCarta,
+    jugarConMazo,
+    crearMazo,
+    renombrarMazo,
+    eliminarMazo,
+    agregarCarta,
+    editarCarta,
+    borrarCarta,
+    restaurarMazoBase,
   };
 }

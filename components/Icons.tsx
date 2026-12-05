@@ -63,6 +63,45 @@ export function CloseIcon(props: IconProps) {
   );
 }
 
+export function HelpIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <circle cx="12" cy="12" r="9.2" />
+      <path d="M9.4 9.1a2.7 2.7 0 0 1 5.2.9c0 1.9-2.6 2.2-2.6 4" />
+      <path d="M12 17.4h.01" />
+    </IconBase>
+  );
+}
+
+export function ArrowLeftIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M19 12H5" />
+      <path d="m11 6-6 6 6 6" />
+    </IconBase>
+  );
+}
+
+export function EditIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3Z" />
+      <path d="m13.5 6.5 3 3" />
+    </IconBase>
+  );
+}
+
+export function TrashIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M4 7h16" />
+      <path d="M9 7V5.2A1.2 1.2 0 0 1 10.2 4h3.6A1.2 1.2 0 0 1 15 5.2V7" />
+      <path d="M6 7l.8 11.2A1.9 1.9 0 0 0 8.7 20h6.6a1.9 1.9 0 0 0 1.9-1.8L18 7" />
+      <path d="M10 11v5M14 11v5" />
+    </IconBase>
+  );
+}
+
 export function CardsIcon(props: IconProps) {
   return (
     <IconBase {...props}>

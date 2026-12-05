@@ -114,7 +114,9 @@ export function RetrucaDeckCard({
       >
         {started
           ? "tocá para repartir la siguiente"
-          : "no se repite hasta completar las 40"}
+          : totalCards > 0
+            ? `no se repite hasta completar las ${totalCards}`
+            : "agregá cartas desde el gestor"}
       </span>
 
       <span key={`brillo-${revealKey}`} aria-hidden="true" className="card-sheen absolute inset-0 z-20" />
@@ -122,7 +124,9 @@ export function RetrucaDeckCard({
       <span className="sr-only">
         {started
           ? `Carta ${cardNumber} de ${totalCards}. Tocá para repartir la siguiente carta.`
-          : "Mazo de 40 cartas. Una prenda o trago por mano."}
+          : totalCards > 0
+            ? `Mazo de ${totalCards} cartas. Una prenda o trago por mano.`
+            : "El mazo está vacío. Agregá cartas desde el gestor de mazos."}
       </span>
     </button>
   );
