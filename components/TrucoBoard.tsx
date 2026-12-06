@@ -12,6 +12,7 @@ import { ResetConfirmModal } from "./ResetConfirmModal";
 import { RulesModal } from "./RulesModal";
 import { ScoreColumn } from "./ScoreColumn";
 import { SettingsModal } from "./SettingsModal";
+import { SplashScreen } from "./SplashScreen";
 import { WinnerModal } from "./WinnerModal";
 
 export function TrucoBoard() {
@@ -100,13 +101,13 @@ export function TrucoBoard() {
             <header className="relative z-20 flex shrink-0 items-center justify-between gap-2 px-3 pb-2 pt-[max(0.55rem,env(safe-area-inset-top))] sm:px-5 md:px-6 md:pb-3 md:pt-5 min-[1200px]:pt-6">
               <h1 className="flex min-w-0 items-center">
                 <Image
-                  src="/logo.png"
+                  src="/logo%20horizontal.png"
                   alt="Retruca y Toma"
-                  width={512}
-                  height={512}
+                  width={1584}
+                  height={672}
                   priority
-                  unoptimized
-                  className="h-10 w-10 shrink-0 object-contain drop-shadow-[0_5px_12px_rgba(0,0,0,0.55)] sm:h-12 sm:w-12 md:h-16 md:w-16"
+                  sizes="(max-width: 640px) 90px, (max-width: 768px) 104px, 130px"
+                  className="h-9 w-auto shrink-0 object-contain drop-shadow-[0_5px_12px_rgba(0,0,0,0.55)] sm:h-10 md:h-12"
                 />
               </h1>
 
@@ -238,6 +239,8 @@ export function TrucoBoard() {
           onClose={cerrarGanador}
         />
       ) : null}
+
+      <SplashScreen ready={hydrated} />
     </main>
   );
 }
