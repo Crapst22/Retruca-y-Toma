@@ -1,6 +1,8 @@
 "use client";
 
 import { cn } from "@/lib/cx";
+import { SHUFFLE_DURATION_MS, SHUFFLE_VISIBLE_CARDS } from "@/lib/shuffle";
+import { RiffleShuffle } from "./RiffleShuffle";
 import { Basto, Copa, Espada, Oro } from "./Suits";
 
 type RetrucaDeckCardProps = {
@@ -10,7 +12,7 @@ type RetrucaDeckCardProps = {
   totalCards: number;
   onNext: () => void;
   ready: boolean;
-  shuffling: boolean;
+  isShuffling: boolean;
 };
 
 function tamanoFrase(frase: string): string {
@@ -27,9 +29,10 @@ export function RetrucaDeckCard({
   totalCards,
   onNext,
   ready,
-  shuffling,
+  isShuffling,
 }: RetrucaDeckCardProps) {
-  const revealKey = shuffling ? "barajando" : started ? `carta-${cardNumber}` : "intro";
+  const revealKey = isShuffling ? "barajando" : started ? `carta-${cardNumber}` : "intro";
+  const esUltima = started && totalCards > 0 && cardNumber >= totalCards;
 
   return (
     <button
@@ -71,32 +74,36 @@ export function RetrucaDeckCard({
         aria-hidden="true"
         className="absolute right-8 top-3 z-10 font-mono text-[0.5rem] font-medium tracking-[0.14em] text-ink/55 md:right-10 md:top-4 md:text-[0.6rem]"
       >
-        {shuffling
+        {isShuffling
           ? "Barajando"
           : started
             ? `${cardNumber} / ${totalCards}`
             : `${totalCards} cartas`}
       </span>
 
-      <span className="deck-card__content relative z-10 flex h-full flex-col items-center justify-center px-8 py-7 md:px-12 md:py-14">
+      <span className={cn(
+        "deck-card__content relative z-10 flex h-full flex-col items-center justify-center px-8 py-7 md:px-12 md:py-14",
+        isShuffling && "deck-card__content--shuffle",
+      )}>
         <span
           key={revealKey}
-          className="card-turn flex max-w-[27rem] flex-col items-center text-center"
+          className={cn(
+            "flex max-w-[27rem] flex-col items-center text-center",
+            !isShuffling && "card-turn",
+          )}
         >
-          {shuffling ? (
+          {isShuffling ? (
             <>
-              <span className="deck-shuffle" aria-hidden="true">
-                <span className="deck-shuffle__card" />
-                <span className="deck-shuffle__card" />
-                <span className="deck-shuffle__card" />
-                <span className="deck-shuffle__card" />
-              </span>
-              <span className="mt-4 font-display text-[clamp(1.35rem,5.6vw,1.95rem)] font-semibold leading-none text-ink">
+              <RiffleShuffle
+                duration={SHUFFLE_DURATION_MS}
+                cardCount={SHUFFLE_VISIBLE_CARDS}
+              />
+              <span className="shuffle-caption mt-2 font-display text-[clamp(1rem,4.6vw,1.95rem)] font-semibold leading-none text-ink md:mt-3 md:text-[clamp(1.35rem,5.6vw,1.95rem)]">
                 Barajando...
               </span>
               <span
                 aria-hidden="true"
-                className="mt-1.5 font-mono text-[0.48rem] uppercase tracking-[0.2em] text-ink/55 md:text-[0.56rem]"
+                className="shuffle-subtitle mt-1.5 font-mono text-[0.48rem] uppercase tracking-[0.2em] text-ink/55 md:text-[0.56rem]"
               >
                 Se mezcla para una nueva ronda
               </span>
@@ -136,25 +143,29 @@ export function RetrucaDeckCard({
         aria-hidden="true"
         className="deck-card__hint absolute inset-x-10 bottom-2.5 z-10 text-center font-mono text-[0.46rem] uppercase tracking-[0.16em] text-ink/50 md:bottom-4 md:text-[0.52rem]"
       >
-        {shuffling
+        {isShuffling
           ? "las cartas vuelven a estar disponibles"
-          : started
-            ? "tocá para repartir la siguiente"
-            : totalCards > 0
-              ? `no se repite hasta completar las ${totalCards}`
-              : "agregá cartas desde el gestor"}
+          : esUltima
+            ? "tocá para barajar de nuevo"
+            : started
+              ? "tocá para repartir la siguiente"
+              : totalCards > 0
+                ? `no se repite hasta completar las ${totalCards}`
+                : "agregá cartas desde el gestor"}
       </span>
 
       <span key={`brillo-${revealKey}`} aria-hidden="true" className="card-sheen absolute inset-0 z-20" />
 
       <span className="sr-only">
-        {shuffling
+        {isShuffling
           ? "Barajando el mazo. Las cartas vuelven a estar disponibles."
-          : started
-            ? `Carta ${cardNumber} de ${totalCards}. Tocá para repartir la siguiente carta.`
-            : totalCards > 0
-              ? `Mazo de ${totalCards} cartas. Una prenda o trago por mano.`
-              : "El mazo está vacío. Agregá cartas desde el gestor de mazos."}
+          : esUltima
+            ? `Carta ${cardNumber} de ${totalCards}. Tocá para barajar de nuevo.`
+            : started
+              ? `Carta ${cardNumber} de ${totalCards}. Tocá para repartir la siguiente carta.`
+              : totalCards > 0
+                ? `Mazo de ${totalCards} cartas. Una prenda o trago por mano.`
+                : "El mazo está vacío. Agregá cartas desde el gestor de mazos."}
       </span>
     </button>
   );

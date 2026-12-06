@@ -410,109 +410,177 @@ a:focus-visible {
   }
 }
 
-.deck-shuffle {
+/* ---------- Barajado (riffle shuffle) ---------- */
+
+.riffle {
   position: relative;
   display: block;
-  width: clamp(4.4rem, 17vw, 5.6rem);
-  height: clamp(6rem, 23vw, 7.6rem);
+  width: clamp(9.5rem, 38vw, 11.5rem);
+  max-width: 100%;
+  height: clamp(7.25rem, 24vw, 8.75rem);
+  margin-inline: auto;
+  isolation: isolate;
 }
 
-.deck-shuffle__card {
+.riffle__shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  width: 58%;
+  height: 14%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(8, 32, 24, 0.5) 0%,
+    rgba(8, 32, 24, 0) 70%
+  );
+  filter: blur(4px);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.riffle__slot {
   position: absolute;
   inset: 0;
-  border-radius: 0.55rem;
-  border: 1px solid rgba(214, 178, 112, 0.9);
+  margin: auto;
+  width: clamp(2.35rem, 8vw, 2.95rem);
+  height: clamp(3.5rem, 12vw, 4.4rem);
+  animation: riffle-split var(--riffle-split-duration, 150ms)
+    cubic-bezier(0.33, 0.7, 0.3, 1) both;
+  will-change: transform;
+}
+
+.riffle__card {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.42rem;
+  border: 1px solid rgba(214, 178, 112, 0.92);
   background:
     radial-gradient(
-      90% 70% at 50% 0%,
+      85% 60% at 50% 0%,
       rgba(255, 255, 255, 0.16) 0%,
       rgba(255, 255, 255, 0) 62%
     ),
-    linear-gradient(158deg, #175741 0%, #0f4232 48%, #0a2f24 100%);
+    linear-gradient(158deg, #1a5d46 0%, #104534 50%, #0a2f24 100%);
   box-shadow:
-    0 12px 20px -14px rgba(9, 39, 29, 0.85),
-    inset 0 0 0 3px rgba(10, 45, 33, 0.9),
-    inset 0 0 0 4px rgba(214, 178, 112, 0.35);
-  transform-origin: 50% 82%;
+    0 9px 16px -12px rgba(4, 22, 16, 0.9),
+    inset 0 0 0 2px rgba(9, 38, 28, 0.9),
+    inset 0 0 0 3px rgba(214, 178, 112, 0.32);
+  animation: riffle-deal var(--riffle-duration)
+    cubic-bezier(0.22, 0.68, 0.28, 1) var(--riffle-delay) both;
+  transform-origin: 50% 60%;
   will-change: transform;
-  animation: deck-shuffle-a 720ms ease-in-out infinite;
+  backface-visibility: hidden;
 }
 
-.deck-shuffle__card::after {
+.riffle__card::before {
   content: "";
   position: absolute;
-  inset: 24%;
-  border: 1px solid rgba(224, 198, 145, 0.6);
-  border-radius: 0.2rem;
-  box-shadow: inset 0 0 0 2px rgba(224, 198, 145, 0.18);
+  inset: 3px;
+  border-radius: 0.3rem;
+  border: 1px solid rgba(224, 198, 145, 0.5);
+}
+
+.riffle__card::after {
+  content: "";
+  position: absolute;
+  inset: 22%;
+  border: 1px solid rgba(224, 198, 145, 0.55);
+  border-radius: 0.16rem;
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(224, 198, 145, 0.75) 0 1.5px,
+      transparent 2px
+    ),
+    linear-gradient(
+      45deg,
+      transparent 47%,
+      rgba(224, 198, 145, 0.32) 48% 52%,
+      transparent 53%
+    ),
+    linear-gradient(
+      -45deg,
+      transparent 47%,
+      rgba(224, 198, 145, 0.32) 48% 52%,
+      transparent 53%
+    );
   transform: rotate(45deg);
 }
 
-.deck-shuffle__card:nth-child(1) {
-  --tilt: -8deg;
-  --spread: -10%;
-  z-index: 4;
-  animation-delay: 0ms;
-}
-
-.deck-shuffle__card:nth-child(2) {
-  --tilt: -3deg;
-  --spread: -3%;
-  z-index: 3;
-  animation-delay: 90ms;
-}
-
-.deck-shuffle__card:nth-child(3) {
-  --tilt: 3deg;
-  --spread: 3%;
-  z-index: 2;
-  animation-delay: 180ms;
-}
-
-.deck-shuffle__card:nth-child(4) {
-  --tilt: 8deg;
-  --spread: 10%;
-  z-index: 1;
-  animation-delay: 270ms;
-}
-
-.deck-shuffle__card:nth-child(even) {
-  animation-name: deck-shuffle-b;
-}
-
-@keyframes deck-shuffle-a {
-  0%,
+@keyframes riffle-split {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.94);
+    opacity: 0.55;
+  }
   100% {
-    transform: translateX(var(--spread)) translateY(0) rotate(var(--tilt));
-  }
-  35% {
-    transform: translateX(calc(var(--spread) - 22%)) translateY(-7%)
-      rotate(calc(var(--tilt) - 9deg));
-  }
-  65% {
-    transform: translateX(calc(var(--spread) + 20%)) translateY(3%)
-      rotate(calc(var(--tilt) + 7deg));
+    transform: translate3d(var(--riffle-split-x), var(--riffle-split-y), 0)
+      scale(1);
+    opacity: 1;
   }
 }
 
-@keyframes deck-shuffle-b {
-  0%,
+@keyframes riffle-deal {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(var(--riffle-rot-from)) scale(1);
+  }
+  22% {
+    transform: translate3d(
+        var(--riffle-lift-x),
+        var(--riffle-lift-y),
+        0
+      )
+      rotate(var(--riffle-rot-lift)) scale(1.015);
+  }
+  58% {
+    transform: translate3d(var(--riffle-mid-x), var(--riffle-mid-y), 0)
+      rotate(var(--riffle-rot-mid)) scale(1.03);
+  }
+  86% {
+    transform: translate3d(var(--riffle-end-x), var(--riffle-land-y), 0)
+      rotate(var(--riffle-rot-end)) scale(1);
+  }
   100% {
-    transform: translateX(var(--spread)) translateY(0) rotate(var(--tilt));
-  }
-  35% {
-    transform: translateX(calc(var(--spread) + 22%)) translateY(3%)
-      rotate(calc(var(--tilt) + 9deg));
-  }
-  65% {
-    transform: translateX(calc(var(--spread) - 20%)) translateY(-7%)
-      rotate(calc(var(--tilt) - 7deg));
+    transform: translate3d(var(--riffle-end-x), var(--riffle-end-y), 0)
+      rotate(-0.5deg) scale(1);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .deck-shuffle__card {
-    animation-duration: 1600ms;
+  .riffle__slot {
+    animation: none;
+    transform: translate3d(var(--riffle-split-x), var(--riffle-split-y), 0);
+  }
+
+  .riffle__card {
+    animation: none;
+    transform: translate3d(var(--riffle-end-x), var(--riffle-end-y), 0);
+  }
+}
+
+@media (max-width: 767px) {
+  .deck-card__content--shuffle {
+    padding-top: 0.35rem;
+    padding-bottom: 0.35rem;
+  }
+
+  .deck-card__content--shuffle .riffle {
+    width: clamp(7.25rem, 32vw, 9rem);
+    height: clamp(4.15rem, 11dvh, 5.4rem);
+  }
+
+  .deck-card__content--shuffle .riffle__slot {
+    width: clamp(1.6rem, 5.2vw, 2.05rem);
+    height: clamp(2.4rem, 7.8vw, 3.1rem);
+  }
+
+  .deck-card__content--shuffle .shuffle-caption {
+    margin-top: 0.35rem;
+  }
+
+  .deck-card__content--shuffle .shuffle-subtitle {
+    display: none;
   }
 }
 
@@ -520,6 +588,20 @@ a:focus-visible {
   .deck-card__content {
     padding-top: 1.35rem;
     padding-bottom: 1.35rem;
+  }
+
+  .deck-card__content--shuffle {
+    padding-top: 0.2rem;
+    padding-bottom: 0.2rem;
+  }
+
+  .deck-card__content--shuffle .riffle {
+    height: clamp(3.6rem, 10dvh, 4.6rem);
+  }
+
+  .deck-card__content--shuffle .riffle__slot {
+    width: clamp(1.45rem, 4.6vw, 1.85rem);
+    height: clamp(2.15rem, 6.9vw, 2.8rem);
   }
 
   .deck-card__hint {

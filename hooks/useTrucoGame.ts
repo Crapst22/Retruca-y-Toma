@@ -20,7 +20,7 @@ import {
   limitar,
   type PuntosObjetivo,
 } from "@/lib/game";
-import { mezclar } from "@/lib/shuffle";
+import { SHUFFLE_TOTAL_MS, mezclar } from "@/lib/shuffle";
 
 const STORAGE_KEY = "retruca-y-toma-state";
 
@@ -109,7 +109,7 @@ export function useTrucoGame() {
   const [mazos, setMazos] = useState<Mazo[]>(mazosPorDefecto);
   const [mazoActivoId, setMazoActivoId] = useState<string>(MAZO_BASE_ID);
   const [hydrated, setHydrated] = useState(false);
-  const [shuffling, setShuffling] = useState(false);
+  const [isShuffling, setIsShuffling] = useState(false);
 
   useEffect(() => {
     let mazosCargados = mazosPorDefecto();
@@ -186,7 +186,7 @@ export function useTrucoGame() {
   }, [mazoActivoId, hydrated]);
 
   useEffect(() => {
-    if (!shuffling) return;
+    if (!isShuffling) return;
 
     const temporizador = window.setTimeout(() => {
       setState((previo) => ({
@@ -195,11 +195,11 @@ export function useTrucoGame() {
         currentIndex: 0,
         started: false,
       }));
-      setShuffling(false);
-    }, 1300);
+      setIsShuffling(false);
+    }, SHUFFLE_TOTAL_MS);
 
     return () => window.clearTimeout(temporizador);
-  }, [shuffling]);
+  }, [isShuffling]);
 
   const mazoActivo = useMemo(
     () => mazos.find((mazo) => mazo.id === mazoActivoId) ?? mazos[0],
@@ -230,7 +230,7 @@ export function useTrucoGame() {
   }, []);
 
   const reiniciarPartida = useCallback(() => {
-    setShuffling(false);
+    setIsShuffling(false);
     setState((previo) => ({
       nosotros: 0,
       ellos: 0,
@@ -242,8 +242,13 @@ export function useTrucoGame() {
     }));
   }, [mazoActivo]);
 
+  const shuffleDeck = useCallback(() => {
+    if (state.deck.length === 0) return;
+    setIsShuffling(true);
+  }, [state.deck.length]);
+
   const tirarCarta = useCallback(() => {
-    if (shuffling) return;
+    if (isShuffling) return;
     if (state.deck.length === 0) return;
 
     if (!state.started) {
@@ -252,7 +257,7 @@ export function useTrucoGame() {
     }
 
     if (state.currentIndex >= state.deck.length - 1) {
-      setShuffling(true);
+      shuffleDeck();
       return;
     }
 
@@ -260,14 +265,20 @@ export function useTrucoGame() {
       ...previo,
       currentIndex: previo.currentIndex + 1,
     }));
-  }, [shuffling, state.deck.length, state.started, state.currentIndex]);
+  }, [
+    isShuffling,
+    shuffleDeck,
+    state.deck.length,
+    state.started,
+    state.currentIndex,
+  ]);
 
   const jugarConMazo = useCallback(
     (id: string) => {
       const mazo = mazos.find((candidato) => candidato.id === id);
       if (!mazo) return;
 
-      setShuffling(false);
+      setIsShuffling(false);
       setMazoActivoId(mazo.id);
       setState((previo) => ({
         ...previo,
@@ -320,7 +331,7 @@ export function useTrucoGame() {
         const respaldo =
           restantes.find((mazo) => mazo.id === MAZO_BASE_ID) ?? restantes[0];
 
-        setShuffling(false);
+        setIsShuffling(false);
         setMazoActivoId(respaldo.id);
         setState((previo) => ({
           ...previo,
@@ -353,7 +364,7 @@ export function useTrucoGame() {
       );
 
       if (id === mazoActivoId) {
-        setShuffling(false);
+        setIsShuffling(false);
         setState((previo) => ({
           ...previo,
           deck: mezclar(cartas),
@@ -387,7 +398,7 @@ export function useTrucoGame() {
       );
 
       if (id === mazoActivoId) {
-        setShuffling(false);
+        setIsShuffling(false);
         setState((previo) => ({
           ...previo,
           deck: mezclar(cartas),
@@ -418,7 +429,7 @@ export function useTrucoGame() {
       );
 
       if (id === mazoActivoId) {
-        setShuffling(false);
+        setIsShuffling(false);
         setState((previo) => ({
           ...previo,
           deck: mezclar(cartas),
@@ -441,7 +452,7 @@ export function useTrucoGame() {
     );
 
     if (mazoActivoId === MAZO_BASE_ID) {
-      setShuffling(false);
+      setIsShuffling(false);
       setState((previo) => ({
         ...previo,
         deck: mezclar(cartas),
@@ -471,7 +482,7 @@ export function useTrucoGame() {
   return {
     ...state,
     hydrated,
-    shuffling,
+    isShuffling,
     mazos,
     mazoActivoId,
     mazoActivo,
@@ -484,6 +495,7 @@ export function useTrucoGame() {
     restarPunto,
     cambiarObjetivo,
     reiniciarPartida,
+    shuffleDeck,
     tirarCarta,
     jugarConMazo,
     crearMazo,

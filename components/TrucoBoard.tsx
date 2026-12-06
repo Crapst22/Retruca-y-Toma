@@ -24,7 +24,7 @@ export function TrucoBoard() {
     cartaActual,
     numeroCarta,
     totalCartas,
-    shuffling,
+    isShuffling,
     cuadradosMalas,
     ganador,
     sumarPunto,
@@ -173,8 +173,8 @@ export function TrucoBoard() {
                   cardNumber={numeroCarta}
                   totalCards={totalCartas}
                   onNext={tirarCarta}
-                  ready={hydrated && totalCartas > 0 && !shuffling}
-                  shuffling={shuffling}
+                  ready={hydrated && totalCartas > 0 && !isShuffling}
+                  isShuffling={isShuffling}
                 />
               </div>
 
