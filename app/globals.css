@@ -410,6 +410,112 @@ a:focus-visible {
   }
 }
 
+.deck-shuffle {
+  position: relative;
+  display: block;
+  width: clamp(4.4rem, 17vw, 5.6rem);
+  height: clamp(6rem, 23vw, 7.6rem);
+}
+
+.deck-shuffle__card {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.55rem;
+  border: 1px solid rgba(214, 178, 112, 0.9);
+  background:
+    radial-gradient(
+      90% 70% at 50% 0%,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0) 62%
+    ),
+    linear-gradient(158deg, #175741 0%, #0f4232 48%, #0a2f24 100%);
+  box-shadow:
+    0 12px 20px -14px rgba(9, 39, 29, 0.85),
+    inset 0 0 0 3px rgba(10, 45, 33, 0.9),
+    inset 0 0 0 4px rgba(214, 178, 112, 0.35);
+  transform-origin: 50% 82%;
+  will-change: transform;
+  animation: deck-shuffle-a 720ms ease-in-out infinite;
+}
+
+.deck-shuffle__card::after {
+  content: "";
+  position: absolute;
+  inset: 24%;
+  border: 1px solid rgba(224, 198, 145, 0.6);
+  border-radius: 0.2rem;
+  box-shadow: inset 0 0 0 2px rgba(224, 198, 145, 0.18);
+  transform: rotate(45deg);
+}
+
+.deck-shuffle__card:nth-child(1) {
+  --tilt: -8deg;
+  --spread: -10%;
+  z-index: 4;
+  animation-delay: 0ms;
+}
+
+.deck-shuffle__card:nth-child(2) {
+  --tilt: -3deg;
+  --spread: -3%;
+  z-index: 3;
+  animation-delay: 90ms;
+}
+
+.deck-shuffle__card:nth-child(3) {
+  --tilt: 3deg;
+  --spread: 3%;
+  z-index: 2;
+  animation-delay: 180ms;
+}
+
+.deck-shuffle__card:nth-child(4) {
+  --tilt: 8deg;
+  --spread: 10%;
+  z-index: 1;
+  animation-delay: 270ms;
+}
+
+.deck-shuffle__card:nth-child(even) {
+  animation-name: deck-shuffle-b;
+}
+
+@keyframes deck-shuffle-a {
+  0%,
+  100% {
+    transform: translateX(var(--spread)) translateY(0) rotate(var(--tilt));
+  }
+  35% {
+    transform: translateX(calc(var(--spread) - 22%)) translateY(-7%)
+      rotate(calc(var(--tilt) - 9deg));
+  }
+  65% {
+    transform: translateX(calc(var(--spread) + 20%)) translateY(3%)
+      rotate(calc(var(--tilt) + 7deg));
+  }
+}
+
+@keyframes deck-shuffle-b {
+  0%,
+  100% {
+    transform: translateX(var(--spread)) translateY(0) rotate(var(--tilt));
+  }
+  35% {
+    transform: translateX(calc(var(--spread) + 22%)) translateY(3%)
+      rotate(calc(var(--tilt) + 9deg));
+  }
+  65% {
+    transform: translateX(calc(var(--spread) - 20%)) translateY(-7%)
+      rotate(calc(var(--tilt) - 7deg));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-shuffle__card {
+    animation-duration: 1600ms;
+  }
+}
+
 @media (max-width: 767px) and (max-height: 700px) {
   .deck-card__content {
     padding-top: 1.35rem;

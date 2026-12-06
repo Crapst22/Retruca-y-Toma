@@ -10,6 +10,7 @@ type RetrucaDeckCardProps = {
   totalCards: number;
   onNext: () => void;
   ready: boolean;
+  shuffling: boolean;
 };
 
 function tamanoFrase(frase: string): string {
@@ -26,8 +27,9 @@ export function RetrucaDeckCard({
   totalCards,
   onNext,
   ready,
+  shuffling,
 }: RetrucaDeckCardProps) {
-  const revealKey = started ? `carta-${cardNumber}` : "intro";
+  const revealKey = shuffling ? "barajando" : started ? `carta-${cardNumber}` : "intro";
 
   return (
     <button
@@ -69,7 +71,11 @@ export function RetrucaDeckCard({
         aria-hidden="true"
         className="absolute right-8 top-3 z-10 font-mono text-[0.5rem] font-medium tracking-[0.14em] text-ink/55 md:right-10 md:top-4 md:text-[0.6rem]"
       >
-        {started ? `${cardNumber} / ${totalCards}` : `${totalCards} cartas`}
+        {shuffling
+          ? "Barajando"
+          : started
+            ? `${cardNumber} / ${totalCards}`
+            : `${totalCards} cartas`}
       </span>
 
       <span className="deck-card__content relative z-10 flex h-full flex-col items-center justify-center px-8 py-7 md:px-12 md:py-14">
@@ -77,7 +83,25 @@ export function RetrucaDeckCard({
           key={revealKey}
           className="card-turn flex max-w-[27rem] flex-col items-center text-center"
         >
-          {started && phrase ? (
+          {shuffling ? (
+            <>
+              <span className="deck-shuffle" aria-hidden="true">
+                <span className="deck-shuffle__card" />
+                <span className="deck-shuffle__card" />
+                <span className="deck-shuffle__card" />
+                <span className="deck-shuffle__card" />
+              </span>
+              <span className="mt-4 font-display text-[clamp(1.35rem,5.6vw,1.95rem)] font-semibold leading-none text-ink">
+                Barajando...
+              </span>
+              <span
+                aria-hidden="true"
+                className="mt-1.5 font-mono text-[0.48rem] uppercase tracking-[0.2em] text-ink/55 md:text-[0.56rem]"
+              >
+                Se mezcla para una nueva ronda
+              </span>
+            </>
+          ) : started && phrase ? (
             <span
               className={cn(
                 "text-balance font-display font-semibold leading-[1.12] text-ink",
@@ -112,21 +136,25 @@ export function RetrucaDeckCard({
         aria-hidden="true"
         className="deck-card__hint absolute inset-x-10 bottom-2.5 z-10 text-center font-mono text-[0.46rem] uppercase tracking-[0.16em] text-ink/50 md:bottom-4 md:text-[0.52rem]"
       >
-        {started
-          ? "tocá para repartir la siguiente"
-          : totalCards > 0
-            ? `no se repite hasta completar las ${totalCards}`
-            : "agregá cartas desde el gestor"}
+        {shuffling
+          ? "las cartas vuelven a estar disponibles"
+          : started
+            ? "tocá para repartir la siguiente"
+            : totalCards > 0
+              ? `no se repite hasta completar las ${totalCards}`
+              : "agregá cartas desde el gestor"}
       </span>
 
       <span key={`brillo-${revealKey}`} aria-hidden="true" className="card-sheen absolute inset-0 z-20" />
 
       <span className="sr-only">
-        {started
-          ? `Carta ${cardNumber} de ${totalCards}. Tocá para repartir la siguiente carta.`
-          : totalCards > 0
-            ? `Mazo de ${totalCards} cartas. Una prenda o trago por mano.`
-            : "El mazo está vacío. Agregá cartas desde el gestor de mazos."}
+        {shuffling
+          ? "Barajando el mazo. Las cartas vuelven a estar disponibles."
+          : started
+            ? `Carta ${cardNumber} de ${totalCards}. Tocá para repartir la siguiente carta.`
+            : totalCards > 0
+              ? `Mazo de ${totalCards} cartas. Una prenda o trago por mano.`
+              : "El mazo está vacío. Agregá cartas desde el gestor de mazos."}
       </span>
     </button>
   );
