@@ -128,8 +128,7 @@ export function ScoreColumn({
           aria-label={`Restar un punto a ${label}`}
           className="score-action score-action--minus"
         >
-          <MinusIcon className="h-4 w-4 md:h-[1.1rem] md:w-[1.1rem]" />
-          <span className="score-action__label">restar</span>
+          <MinusIcon className="h-5 w-5" />
         </button>
         <button
           type="button"
@@ -141,8 +140,7 @@ export function ScoreColumn({
           aria-label={`Sumar un punto a ${label}`}
           className="score-action score-action--plus"
         >
-          <PlusIcon className="h-4 w-4 md:h-[1.1rem] md:w-[1.1rem]" strokeWidth={2.2} />
-          <span className="score-action__label">sumar</span>
+          <PlusIcon className="h-5 w-5" strokeWidth={2} />
         </button>
       </div>
     </section>
