@@ -56,6 +56,19 @@ export function RulesModal({ open, onClose }: RulesModalProps) {
           cualquier carta del mazo.
         </p>
 
+        <div className="rounded-xl border border-gold-300/30 bg-black/15 p-3.5">
+          <p className="font-display text-[0.98rem] font-semibold leading-snug text-ivory">
+            Regla opcional para entonar el ambiente
+          </p>
+          <ul className="mt-2 list-disc space-y-1 pl-5 marker:text-gold-300/70">
+            <li>Cada 5 manos de truco, todos deben tomar un trago.</li>
+            <li>
+              El equipo que llega primero a buenas puede repartir 6 tragos.
+            </li>
+            <li>Si se gana 30 a 0, todo el equipo perdedor toma.</li>
+          </ul>
+        </div>
+
         <p>¡Ideá tus mejores prendas y disfrutá del juego!</p>
       </div>
 
