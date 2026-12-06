@@ -13,6 +13,7 @@ import { RulesModal } from "./RulesModal";
 import { ScoreColumn } from "./ScoreColumn";
 import { SettingsModal } from "./SettingsModal";
 import { SplashScreen } from "./SplashScreen";
+import { SunOfMay } from "./SunOfMay";
 import { WinnerModal } from "./WinnerModal";
 
 export function TrucoBoard() {
@@ -82,6 +83,16 @@ export function TrucoBoard() {
         <span className="table-rim__inlay" />
       </div>
 
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 flex items-center justify-center overflow-hidden"
+      >
+        <SunOfMay
+          sizes="(max-width: 768px) 120vw, 1024px"
+          className="h-auto w-[clamp(30rem,110vw,72rem)] max-w-none opacity-[0.06]"
+        />
+      </div>
+
       <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-[1180px] flex-1 flex-col">
         {managerOpen ? (
           <DeckManager
@@ -113,11 +124,6 @@ export function TrucoBoard() {
               </h1>
 
               <div className="flex shrink-0 items-center gap-1.5 md:gap-2">
-                <span className="target-mark">
-                  <span className="target-mark__a">A</span>
-                  <span className="target-mark__num">{puntosObjetivo}</span>
-                </span>
-
                 <button
                   type="button"
                   onClick={() => setManagerOpen(true)}
