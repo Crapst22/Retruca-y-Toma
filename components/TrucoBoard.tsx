@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 
 import { useTrucoGame } from "@/hooks/useTrucoGame";
@@ -11,7 +12,6 @@ import { ResetConfirmModal } from "./ResetConfirmModal";
 import { RulesModal } from "./RulesModal";
 import { ScoreColumn } from "./ScoreColumn";
 import { SettingsModal } from "./SettingsModal";
-import { Copa } from "./Suits";
 import { WinnerModal } from "./WinnerModal";
 
 export function TrucoBoard() {
@@ -98,23 +98,17 @@ export function TrucoBoard() {
         ) : (
           <>
             <header className="relative z-20 flex shrink-0 items-center justify-between gap-2 px-3 pb-2 pt-[max(0.55rem,env(safe-area-inset-top))] sm:px-5 md:px-6 md:pb-3 md:pt-5 min-[1200px]:pt-6">
-              <div className="flex min-w-0 items-center gap-2.5">
-                <span aria-hidden="true" className="header-seal hidden sm:flex">
-                  <Copa className="h-[1.05rem] w-[1.05rem]" />
-                </span>
-                <div className="min-w-0">
-                  <p className="header-kicker font-display text-[0.56rem] uppercase tracking-[0.18em] text-[#f3ead8]/75 md:text-[0.64rem]">
-                    Anotador de truco
-                  </p>
-                  <h1 className="truncate font-display text-[1.14rem] font-bold leading-none tracking-[0.01em] text-[#f3ead8] md:text-[1.62rem]">
-                    Retruca{" "}
-                    <span className="font-display font-bold italic text-gold-300">
-                      y
-                    </span>{" "}
-                    Toma
-                  </h1>
-                </div>
-              </div>
+              <h1 className="flex min-w-0 items-center">
+                <Image
+                  src="/logo.png"
+                  alt="Retruca y Toma"
+                  width={512}
+                  height={512}
+                  priority
+                  unoptimized
+                  className="h-10 w-10 shrink-0 object-contain drop-shadow-[0_5px_12px_rgba(0,0,0,0.55)] sm:h-12 sm:w-12 md:h-16 md:w-16"
+                />
+              </h1>
 
               <div className="flex shrink-0 items-center gap-1.5 md:gap-2">
                 <span className="target-mark">
