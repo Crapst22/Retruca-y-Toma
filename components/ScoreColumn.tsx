@@ -68,8 +68,13 @@ export function ScoreColumn({
   return (
     <section
       aria-label={`Tanteador de ${label}`}
+      title={puedeSumar ? `Tocá este lado para sumar un punto a ${label}` : undefined}
+      onClick={() => {
+        if (puedeSumar) onAdd();
+      }}
       className={cn(
         "flex min-h-0 min-w-0 flex-col px-1.5 pb-1 pt-2 md:px-3 md:pb-2 md:pt-3",
+        puedeSumar && "cursor-pointer",
         className,
       )}
     >
@@ -115,21 +120,29 @@ export function ScoreColumn({
       <div className="mt-1.5 flex shrink-0 items-center justify-center gap-3 md:mt-3 md:gap-4">
         <button
           type="button"
-          onClick={onRemove}
+          onClick={(evento) => {
+            evento.stopPropagation();
+            onRemove();
+          }}
           disabled={!puedeRestar}
           aria-label={`Restar un punto a ${label}`}
-          className="score-btn score-btn--minus"
+          className="score-action score-action--minus"
         >
-          <MinusIcon className="h-5 w-5 md:h-6 md:w-6" />
+          <MinusIcon className="h-4 w-4 md:h-[1.1rem] md:w-[1.1rem]" />
+          <span className="score-action__label">restar</span>
         </button>
         <button
           type="button"
-          onClick={onAdd}
+          onClick={(evento) => {
+            evento.stopPropagation();
+            onAdd();
+          }}
           disabled={!puedeSumar}
           aria-label={`Sumar un punto a ${label}`}
-          className="score-btn score-btn--plus"
+          className="score-action score-action--plus"
         >
-          <PlusIcon className="h-[1.3rem] w-[1.3rem] md:h-6 md:w-6" />
+          <PlusIcon className="h-4 w-4 md:h-[1.1rem] md:w-[1.1rem]" strokeWidth={2.2} />
+          <span className="score-action__label">sumar</span>
         </button>
       </div>
     </section>
