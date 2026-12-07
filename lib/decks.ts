@@ -100,3 +100,59 @@ export function mazoBaseModificado(mazo: Mazo): boolean {
   if (mazo.cartas.length !== CARTAS_RETRUCA.length) return true;
   return mazo.cartas.some((carta, indice) => carta !== CARTAS_RETRUCA[indice]);
 }
+
+export type MazoExportado = {
+  v: 1;
+  nombre: string;
+  cartas: string[];
+};
+
+export function codificarMazo(mazo: Pick<Mazo, "nombre" | "cartas">): string {
+  const payload: MazoExportado = {
+    v: 1,
+    nombre: mazo.nombre.trim().slice(0, 48) || "Mazo",
+    cartas: normalizarCartas(mazo.cartas),
+  };
+  return btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+}
+
+function parsearMazoJson(json: string): { nombre: string; cartas: string[] } | null {
+  try {
+    const valor = JSON.parse(json) as Record<string, unknown>;
+    const nombre =
+      typeof valor.nombre === "string" && valor.nombre.trim().length > 0
+        ? valor.nombre.trim().slice(0, 48)
+        : "Mazo importado";
+    if (!Array.isArray(valor.cartas)) return null;
+    const cartas = normalizarCartas(valor.cartas);
+    return { nombre, cartas };
+  } catch {
+    return null;
+  }
+}
+
+export function decodificarMazo(
+  codigo: string,
+): { nombre: string; cartas: string[] } | null {
+  const limpio = codigo.trim();
+  if (!limpio) return null;
+
+  const candidatos = [
+    limpio,
+    ...limpio.split(/\s+/).filter((p) => p.length > 20).reverse(),
+  ];
+
+  for (const candidato of candidatos) {
+    try {
+      const json = decodeURIComponent(escape(atob(candidato)));
+      const res = parsearMazoJson(json);
+      if (res) return res;
+    } catch {
+      // probar siguiente candidato
+    }
+    const directo = parsearMazoJson(candidato);
+    if (directo) return directo;
+  }
+
+  return null;
+}

@@ -1,0 +1,20 @@
+
+> retruca-y-toma@1.0.0 dev
+> next dev -p 3000
+
+   ▲ Next.js 15.5.29
+   - Local:        http://localhost:3000
+   - Network:      http://172.27.96.1:3000
+
+ ✓ Starting...
+ ✓ Ready in 3.7s
+ ○ Compiling / ...
+ ✓ Compiled / in 2.1s (646 modules)
+ GET / 200 in 3906ms
+ GET / 200 in 367ms
+ ✓ Compiled /icon.svg in 305ms (403 modules)
+ GET /icon.svg?38b9d3a3f98c2a0a 200 in 624ms
+ GET / 200 in 390ms
+ ○ Compiling /_not-found ...
+ ✓ Compiled /_not-found in 2.3s (651 modules)
+ GET / 404 in 4010ms

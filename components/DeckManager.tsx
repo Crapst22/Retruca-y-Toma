@@ -6,6 +6,8 @@ import { cn } from "@/lib/cx";
 import {
   MAZO_BASE_ID,
   MAX_CARTAS_POR_MAZO,
+  codificarMazo,
+  decodificarMazo,
   mazoBaseModificado,
   type Mazo,
 } from "@/lib/decks";
@@ -140,6 +142,10 @@ export function DeckManager({
   const [nuevoNombre, setNuevoNombre] = useState("");
   const [nuevoModo, setNuevoModo] = useState<"vacio" | "duplicar">("vacio");
   const [borrarOpen, setBorrarOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [importCodigo, setImportCodigo] = useState("");
+  const [importError, setImportError] = useState<string | null>(null);
+  const [copiado, setCopiado] = useState(false);
 
   const selected =
     mazos.find((mazo) => mazo.id === selectedId) ??
@@ -208,6 +214,42 @@ export function DeckManager({
     setBorrarOpen(false);
   };
 
+  const codigoExport = codificarMazo(selected);
+  const textoExport = `Mazo Retruca y Toma: ${selected.nombre}\n${codigoExport}`;
+  const whatsappHref = `https://wa.me/?text=${encodeURIComponent(textoExport)}`;
+
+  const copiarExport = async () => {
+    try {
+      await navigator.clipboard.writeText(textoExport);
+      setCopiado(true);
+      window.setTimeout(() => setCopiado(false), 1800);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = textoExport;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      setCopiado(true);
+      window.setTimeout(() => setCopiado(false), 1800);
+    }
+  };
+
+  const importar = () => {
+    const res = decodificarMazo(importCodigo);
+    if (!res) {
+      setImportError("Código inválido. Asegurate de copiarlo completo.");
+      return;
+    }
+    const id = onCreate(res.nombre, res.cartas);
+    setSelectedId(id);
+    setImportCodigo("");
+    setImportError(null);
+    setImportOpen(false);
+  };
+
   return (
     <div className="flex min-h-0 flex-1 flex-col px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] pt-[max(0.55rem,env(safe-area-inset-top))] sm:px-5 md:px-6 md:pb-6 md:pt-5">
       <div className="flex shrink-0 items-center justify-between gap-3">
@@ -230,14 +272,23 @@ export function DeckManager({
             <h2 className="font-display text-[1.05rem] font-bold text-ivory md:text-[1.2rem]">
               Tus mazos
             </h2>
-            <button
-              type="button"
-              onClick={abrirNuevo}
-              className="inline-flex items-center gap-1.5 rounded-full border border-gold-300/45 bg-gold-400/10 px-3 py-1.5 text-[0.7rem] font-bold text-gold-100 transition hover:bg-gold-400/20 active:scale-95"
-            >
-              <PlusIcon className="h-3.5 w-3.5" strokeWidth={2.4} />
-              Nuevo mazo
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => { setImportError(null); setImportCodigo(""); setImportOpen(true); }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-ivory/15 bg-black/15 px-3 py-1.5 text-[0.7rem] font-semibold text-ivory/75 transition hover:border-gold-300/35 hover:text-ivory active:scale-95"
+              >
+                Importar
+              </button>
+              <button
+                type="button"
+                onClick={abrirNuevo}
+                className="inline-flex items-center gap-1.5 rounded-full border border-gold-300/45 bg-gold-400/10 px-3 py-1.5 text-[0.7rem] font-bold text-gold-100 transition hover:bg-gold-400/20 active:scale-95"
+              >
+                <PlusIcon className="h-3.5 w-3.5" strokeWidth={2.4} />
+                Nuevo mazo
+              </button>
+            </div>
           </div>
 
           <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
@@ -405,6 +456,28 @@ export function DeckManager({
               </button>
             ) : null}
 
+            <div className="rounded-xl border border-ivory/10 bg-black/20 px-3 py-2.5">
+              <p className="font-mono text-[0.52rem] uppercase tracking-[0.22em] text-ivory/45">
+                Compartir mazo
+              </p>
+              <p className="mt-1 text-[0.68rem] leading-relaxed text-ivory/50">
+                Copiá el código o mandalo por WhatsApp. La otra persona lo pega en “Importar”.
+              </p>
+              <div className="mt-2 flex gap-2">
+                <button type="button" onClick={copiarExport} className="btn-ghost flex-1 px-2 text-[0.7rem]">
+                  {copiado ? "Copiado" : "Copiar código"}
+                </button>
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-gold flex-1 px-2 text-[0.7rem]"
+                >
+                  WhatsApp
+                </a>
+              </div>
+            </div>
+
             <div className="mt-auto flex flex-col gap-2 pt-1">
               <button
                 type="button"
@@ -542,7 +615,7 @@ export function DeckManager({
         title="¿Eliminar mazo?"
       >
         <p className="text-sm leading-relaxed text-ivory/65">
-          Vas a eliminar «<span className="text-ivory">{selected.nombre}</span>».
+          Vas a eliminar “<span className="text-ivory">{selected.nombre}</span>”.
           Esta acción no se puede deshacer.
         </p>
 
@@ -560,6 +633,40 @@ export function DeckManager({
             className="btn-gold w-full"
           >
             Sí, eliminar
+          </button>
+        </div>
+      </Modal>
+
+      <Modal
+        open={importOpen}
+        onClose={() => { setImportOpen(false); setImportError(null); }}
+        eyebrow="Mazos"
+        title="Importar mazo"
+      >
+        <p className="text-sm leading-relaxed text-ivory/65">
+          Pegá el código que te compartieron por WhatsApp.
+        </p>
+        <textarea
+          value={importCodigo}
+          onChange={(e) => { setImportCodigo(e.target.value); setImportError(null); }}
+          rows={5}
+          placeholder="Pegá acá el código del mazo..."
+          className="mt-3 w-full resize-none rounded-xl border border-ivory/12 bg-black/25 px-3 py-2.5 text-[0.78rem] leading-relaxed text-ivory outline-none placeholder:text-ivory/30 focus:border-gold-300/60"
+        />
+        {importError ? (
+          <p className="mt-2 text-[0.72rem] text-red-200/90">{importError}</p>
+        ) : null}
+        <div className="mt-4 grid grid-cols-2 gap-2.5">
+          <button type="button" onClick={() => setImportOpen(false)} className="btn-ghost w-full">
+            Cancelar
+          </button>
+          <button
+            type="button"
+            onClick={importar}
+            disabled={!importCodigo.trim()}
+            className="btn-gold w-full disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Importar
           </button>
         </div>
       </Modal>

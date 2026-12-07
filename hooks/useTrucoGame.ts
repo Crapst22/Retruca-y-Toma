@@ -15,9 +15,13 @@ import {
   type Mazo,
 } from "@/lib/decks";
 import {
+  NOMBRES_POR_DEFECTO,
+  NOMBRES_STORAGE_KEY,
   cuadradosMalas,
   esPuntosObjetivo,
   limitar,
+  normalizarNombres,
+  type NombresEquipos,
   type PuntosObjetivo,
 } from "@/lib/game";
 import { SHUFFLE_TOTAL_MS, mezclar } from "@/lib/shuffle";
@@ -108,6 +112,7 @@ export function useTrucoGame() {
   const [state, setState] = useState<GameState>(estadoInicial);
   const [mazos, setMazos] = useState<Mazo[]>(mazosPorDefecto);
   const [mazoActivoId, setMazoActivoId] = useState<string>(MAZO_BASE_ID);
+  const [nombres, setNombres] = useState<NombresEquipos>(NOMBRES_POR_DEFECTO);
   const [hydrated, setHydrated] = useState(false);
   const [isShuffling, setIsShuffling] = useState(false);
 
@@ -149,8 +154,17 @@ export function useTrucoGame() {
       siguiente = estadoConMazo(activo);
     }
 
+    let nombresCargados = NOMBRES_POR_DEFECTO;
+    try {
+      const guardadoNombres = window.localStorage.getItem(NOMBRES_STORAGE_KEY);
+      if (guardadoNombres) nombresCargados = normalizarNombres(JSON.parse(guardadoNombres));
+    } catch {
+      nombresCargados = NOMBRES_POR_DEFECTO;
+    }
+
     setMazos(mazosCargados);
     setMazoActivoId(activo.id);
+    setNombres(nombresCargados);
     setState(siguiente);
     setHydrated(true);
   }, []);
@@ -184,6 +198,16 @@ export function useTrucoGame() {
       // Persistencia opcional.
     }
   }, [mazoActivoId, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+
+    try {
+      window.localStorage.setItem(NOMBRES_STORAGE_KEY, JSON.stringify(nombres));
+    } catch {
+      // Persistencia opcional.
+    }
+  }, [nombres, hydrated]);
 
   useEffect(() => {
     if (!isShuffling) return;
@@ -229,8 +253,14 @@ export function useTrucoGame() {
     }));
   }, []);
 
+  const renombrarEquipo = useCallback((equipo: Equipo, nombre: string) => {
+    const limpio = nombre.trim().slice(0, 18);
+    if (!limpio) return;
+    setNombres((previo) => ({ ...previo, [equipo]: limpio }));
+  }, []);
+
   const reiniciarPartida = useCallback(() => {
-    setIsShuffling(false);
+    setIsShuffling(true);
     setState((previo) => ({
       nosotros: 0,
       ellos: 0,
@@ -278,7 +308,7 @@ export function useTrucoGame() {
       const mazo = mazos.find((candidato) => candidato.id === id);
       if (!mazo) return;
 
-      setIsShuffling(false);
+      setIsShuffling(true);
       setMazoActivoId(mazo.id);
       setState((previo) => ({
         ...previo,
@@ -481,6 +511,7 @@ export function useTrucoGame() {
 
   return {
     ...state,
+    nombres,
     hydrated,
     isShuffling,
     mazos,
@@ -494,6 +525,7 @@ export function useTrucoGame() {
     sumarPunto,
     restarPunto,
     cambiarObjetivo,
+    renombrarEquipo,
     reiniciarPartida,
     shuffleDeck,
     tirarCarta,

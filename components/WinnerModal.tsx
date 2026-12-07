@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { cn } from "@/lib/cx";
 import { Copa } from "./Suits";
@@ -11,6 +11,8 @@ type WinnerModalProps = {
   winner: Ganador;
   nosotros: number;
   ellos: number;
+  nombreNosotros: string;
+  nombreEllos: string;
   target: number;
   onNewGame: () => void;
   onClose: () => void;
@@ -49,6 +51,8 @@ export function WinnerModal({
   winner,
   nosotros,
   ellos,
+  nombreNosotros,
+  nombreEllos,
   target,
   onNewGame,
   onClose,
@@ -57,8 +61,8 @@ export function WinnerModal({
     winner === "empate"
       ? "Empate en la mesa"
       : winner === "nosotros"
-        ? "¡Ganó nosotros!"
-        : "¡Ganó ellos!";
+        ? `¡Ganó ${nombreNosotros}!`
+        : `¡Ganó ${nombreEllos}!`;
 
   return (
     <Modal
@@ -88,15 +92,15 @@ export function WinnerModal({
 
         <div className="mt-5 flex w-full items-stretch gap-2.5">
           <Marcador
-            label="nosotros"
+            label={nombreNosotros}
             score={nosotros}
             destaca={winner === "nosotros" || winner === "empate"}
           />
           <span className="self-center font-display text-lg text-gold-300/45">
-            —
+            –
           </span>
           <Marcador
-            label="ellos"
+            label={nombreEllos}
             score={ellos}
             destaca={winner === "ellos" || winner === "empate"}
           />

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
@@ -16,11 +16,14 @@ import { SplashScreen } from "./SplashScreen";
 import { SunOfMay } from "./SunOfMay";
 import { WinnerModal } from "./WinnerModal";
 
+const RULES_HINT_KEY = "retruca-y-toma-rules-hint-seen";
+
 export function TrucoBoard() {
   const {
     nosotros,
     ellos,
     puntosObjetivo,
+    nombres,
     hydrated,
     cartaActual,
     numeroCarta,
@@ -31,6 +34,7 @@ export function TrucoBoard() {
     sumarPunto,
     restarPunto,
     cambiarObjetivo,
+    renombrarEquipo,
     reiniciarPartida,
     tirarCarta,
     mazos,
@@ -50,10 +54,42 @@ export function TrucoBoard() {
   const [rulesOpen, setRulesOpen] = useState(false);
   const [managerOpen, setManagerOpen] = useState(false);
   const [winnerDismissed, setWinnerDismissed] = useState(false);
+  const [showRulesHint, setShowRulesHint] = useState(false);
 
   useEffect(() => {
     setWinnerDismissed(false);
   }, [nosotros, ellos, puntosObjetivo]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+
+    try {
+      if (!window.localStorage.getItem(RULES_HINT_KEY)) {
+        setShowRulesHint(true);
+      }
+    } catch {
+      // Si el navegador bloquea storage, no mostramos el aviso para no ser invasivos.
+    }
+  }, [hydrated]);
+
+  const dismissRulesHint = () => {
+    setShowRulesHint(false);
+    try {
+      window.localStorage.setItem(RULES_HINT_KEY, "1");
+    } catch {
+      // Persistencia opcional.
+    }
+  };
+
+  const abrirReglas = () => {
+    dismissRulesHint();
+    setRulesOpen(true);
+  };
+
+  const cerrarReglas = () => {
+    dismissRulesHint();
+    setRulesOpen(false);
+  };
 
   const totalCuadrados = cuadradosParaObjetivo(puntosObjetivo);
   const cuadradosBuenas = totalCuadrados - cuadradosMalas;
@@ -134,15 +170,44 @@ export function TrucoBoard() {
                   <PlusIcon className="h-[1.2rem] w-[1.2rem] md:h-[1.35rem] md:w-[1.35rem]" strokeWidth={2.2} />
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => setRulesOpen(true)}
-                  disabled={!hydrated}
-                  aria-label="Cómo se juega"
-                  className="icon-btn"
-                >
-                  <HelpIcon className="h-[1.2rem] w-[1.2rem] md:h-[1.35rem] md:w-[1.35rem]" />
-                </button>
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={abrirReglas}
+                    disabled={!hydrated}
+                    aria-label="CÃ³mo se juega"
+                    aria-describedby={showRulesHint ? "rules-hint" : undefined}
+                    className="icon-btn"
+                  >
+                    <HelpIcon className="h-[1.2rem] w-[1.2rem] md:h-[1.35rem] md:w-[1.35rem]" />
+                  </button>
+
+                  {showRulesHint ? (
+                    <div
+                      id="rules-hint"
+                      role="status"
+                      className="rules-hint absolute right-0 top-[calc(100%+0.7rem)] z-30 w-[12.5rem] rounded-[1rem] border border-gold-300/35 bg-[linear-gradient(165deg,#1a4b34_0%,#0d2d1e_100%)] p-3 text-left shadow-[0_18px_40px_-18px_rgba(0,0,0,0.95)]"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="absolute -top-1.5 right-5 h-3 w-3 rotate-45 border-l border-t border-gold-300/35 bg-[#16412e]"
+                      />
+                      <p className="text-[0.72rem] font-semibold leading-snug text-ivory">
+                        Â¿Primera vez por acÃ¡?
+                      </p>
+                      <p className="mt-1 text-[0.66rem] leading-relaxed text-ivory/72">
+                        Si tenÃ©s dudas, tocÃ¡ acÃ¡ para ver las instrucciones.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={dismissRulesHint}
+                        className="mt-2 font-mono text-[0.5rem] uppercase tracking-[0.18em] text-gold-200/80 transition hover:text-gold-100"
+                      >
+                        Entendido
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
 
                 <button
                   type="button"
@@ -158,7 +223,7 @@ export function TrucoBoard() {
                   type="button"
                   onClick={() => setSettingsOpen(true)}
                   disabled={!hydrated}
-                  aria-label="Configuración"
+                  aria-label="ConfiguraciÃ³n"
                   className="icon-btn"
                 >
                   <GearIcon className="h-[1.15rem] w-[1.15rem] md:h-5 md:w-5" />
@@ -186,7 +251,7 @@ export function TrucoBoard() {
 
               <ScoreColumn
                 className="score-left relative z-10"
-                label="nosotros"
+                name={nombres.nosotros}
                 score={nosotros}
                 target={puntosObjetivo}
                 malas={cuadradosMalas}
@@ -194,11 +259,12 @@ export function TrucoBoard() {
                 ready={hydrated}
                 onAdd={() => sumarPunto("nosotros")}
                 onRemove={() => restarPunto("nosotros")}
+                onRename={(nombre) => renombrarEquipo("nosotros", nombre)}
               />
 
               <ScoreColumn
                 className="score-right relative z-10"
-                label="ellos"
+                name={nombres.ellos}
                 score={ellos}
                 target={puntosObjetivo}
                 malas={cuadradosMalas}
@@ -206,6 +272,7 @@ export function TrucoBoard() {
                 ready={hydrated}
                 onAdd={() => sumarPunto("ellos")}
                 onRemove={() => restarPunto("ellos")}
+                onRename={(nombre) => renombrarEquipo("ellos", nombre)}
               />
             </div>
           </>
@@ -233,7 +300,7 @@ export function TrucoBoard() {
 
       <RulesModal
         open={rulesOpen}
-        onClose={() => setRulesOpen(false)}
+        onClose={cerrarReglas}
       />
 
       {ganador ? (
@@ -242,6 +309,8 @@ export function TrucoBoard() {
           winner={ganador}
           nosotros={nosotros}
           ellos={ellos}
+          nombreNosotros={nombres.nosotros}
+          nombreEllos={nombres.ellos}
           target={puntosObjetivo}
           onNewGame={nuevaPartida}
           onClose={cerrarGanador}
@@ -252,3 +321,4 @@ export function TrucoBoard() {
     </main>
   );
 }
+

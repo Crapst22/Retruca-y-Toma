@@ -1,10 +1,14 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
 import { cn } from "@/lib/cx";
-import { fosforosEncendidos } from "@/lib/game";
+import { MAX_NOMBRE_EQUIPO, fosforosEncendidos } from "@/lib/game";
 import { MatchstickSquare } from "./MatchstickSquare";
 import { MinusIcon, PlusIcon } from "./Icons";
 
 type ScoreColumnProps = {
-  label: "nosotros" | "ellos";
+  name: string;
   score: number;
   target: number;
   malas: number;
@@ -12,6 +16,7 @@ type ScoreColumnProps = {
   ready: boolean;
   onAdd: () => void;
   onRemove: () => void;
+  onRename: (nombre: string) => void;
   className?: string;
 };
 
@@ -52,7 +57,7 @@ function MatchGroup({ label, count, start, score }: MatchGroupProps) {
 }
 
 export function ScoreColumn({
-  label,
+  name,
   score,
   target,
   malas,
@@ -60,15 +65,28 @@ export function ScoreColumn({
   ready,
   onAdd,
   onRemove,
+  onRename,
   className,
 }: ScoreColumnProps) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(name);
   const puedeRestar = ready && score > 0;
   const puedeSumar = ready && score < target;
 
+  useEffect(() => {
+    if (!editing) setDraft(name);
+  }, [name, editing]);
+
+  const commit = () => {
+    const limpio = draft.trim();
+    if (limpio) onRename(limpio);
+    setEditing(false);
+  };
+
   return (
     <section
-      aria-label={`Tanteador de ${label}`}
-      title={puedeSumar ? `Tocá este lado para sumar un punto a ${label}` : undefined}
+      aria-label={`Tanteador de ${name}`}
+      title={puedeSumar ? `Tocá este lado para sumar un punto a ${name}` : undefined}
       onClick={() => {
         if (puedeSumar) onAdd();
       }}
@@ -79,9 +97,32 @@ export function ScoreColumn({
       )}
     >
       <div className="flex shrink-0 flex-col items-center">
-        <span className="score-team font-display text-[0.72rem] font-semibold uppercase leading-none tracking-[0.16em] text-cream/90 md:text-[0.86rem]">
-          {label}
-        </span>
+        {editing ? (
+          <input
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onBlur={commit}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") commit();
+              if (e.key === "Escape") { setDraft(name); setEditing(false); }
+            }}
+            onClick={(e) => e.stopPropagation()}
+            maxLength={MAX_NOMBRE_EQUIPO}
+            autoFocus
+            className="w-full max-w-[8rem] rounded-md border border-gold-300/40 bg-black/25 px-1.5 py-0.5 text-center font-display text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-cream outline-none focus:border-gold-300/70 md:text-[0.86rem]"
+            aria-label="Nombre del equipo"
+          />
+        ) : (
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); setDraft(name); setEditing(true); }}
+            className="score-team max-w-full truncate rounded px-1 font-display text-[0.72rem] font-semibold uppercase leading-none tracking-[0.16em] text-cream/90 transition hover:text-gold-200 md:text-[0.86rem]"
+            title="Tocá para editar el nombre"
+            aria-label={`Editar nombre: ${name}`}
+          >
+            {name}
+          </button>
+        )}
         <span
           className="score-value mt-1 font-display text-[clamp(2.5rem,10.5vw,4rem)] font-bold leading-[0.78] tracking-[-0.035em] text-cream md:mt-2 md:text-[4.5rem]"
           style={{
@@ -93,7 +134,7 @@ export function ScoreColumn({
           {score}
         </span>
         <p className="sr-only" aria-live="polite">
-          {score} puntos para {label}
+          {score} puntos para {name}
         </p>
       </div>
 
@@ -125,7 +166,7 @@ export function ScoreColumn({
             onRemove();
           }}
           disabled={!puedeRestar}
-          aria-label={`Restar un punto a ${label}`}
+          aria-label={`Restar un punto a ${name}`}
           className="score-action score-action--minus"
         >
           <MinusIcon className="h-5 w-5" />
@@ -137,7 +178,7 @@ export function ScoreColumn({
             onAdd();
           }}
           disabled={!puedeSumar}
-          aria-label={`Sumar un punto a ${label}`}
+          aria-label={`Sumar un punto a ${name}`}
           className="score-action score-action--plus"
         >
           <PlusIcon className="h-5 w-5" strokeWidth={2} />

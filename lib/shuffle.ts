@@ -1,7 +1,7 @@
 import { TOTAL_CARTAS } from "@/lib/cards";
 
-export const SHUFFLE_DURATION_MS = 1000;
-export const SHUFFLE_TOTAL_MS = 1150;
+export const SHUFFLE_DURATION_MS = 740;
+export const SHUFFLE_TOTAL_MS = 780;
 export const SHUFFLE_VISIBLE_CARDS = 18;
 export const SHUFFLE_MIN_CARDS = 12;
 export const SHUFFLE_MAX_CARDS = 20;
