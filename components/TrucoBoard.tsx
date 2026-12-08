@@ -129,6 +129,136 @@ export function TrucoBoard() {
         />
       </div>
 
+      <div className="table-decor" aria-hidden="true">
+        <svg
+          viewBox="0 0 100 100"
+          className="table-decor__mate"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <defs>
+            <radialGradient id="tdMateGourd" cx="40%" cy="34%" r="72%">
+              <stop offset="0%" stopColor="#9a6a3e" />
+              <stop offset="55%" stopColor="#6f4324" />
+              <stop offset="100%" stopColor="#3a2011" />
+            </radialGradient>
+            <radialGradient id="tdMateYerba" cx="45%" cy="40%" r="66%">
+              <stop offset="0%" stopColor="#8fbb5b" />
+              <stop offset="62%" stopColor="#527f2d" />
+              <stop offset="100%" stopColor="#2e4c19" />
+            </radialGradient>
+            <linearGradient id="tdMateBombilla" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#f7f9fb" />
+              <stop offset="45%" stopColor="#c2c9d1" />
+              <stop offset="52%" stopColor="#eef1f4" />
+              <stop offset="100%" stopColor="#7e8791" />
+            </linearGradient>
+            <radialGradient id="tdMateInner" cx="50%" cy="52%" r="58%">
+              <stop offset="62%" stopColor="rgba(0,0,0,0)" />
+              <stop offset="100%" stopColor="rgba(0,0,0,0.5)" />
+            </radialGradient>
+          </defs>
+          <circle cx="50" cy="50" r="47" fill="#20120a" opacity="0.35" />
+          <circle cx="50" cy="49" r="46" fill="url(#tdMateGourd)" />
+          <circle cx="50" cy="49" r="45" fill="none" stroke="#4a2a15" strokeWidth="2" />
+          <circle cx="50" cy="49" r="39" fill="url(#tdMateYerba)" />
+          <circle cx="50" cy="49" r="39" fill="none" stroke="#241309" strokeWidth="3" opacity="0.5" />
+          <g fill="#213c12" opacity="0.5">
+            <circle cx="40" cy="43" r="1.7" />
+            <circle cx="58" cy="40" r="1.4" />
+            <circle cx="46" cy="55" r="1.8" />
+            <circle cx="62" cy="53" r="1.5" />
+            <circle cx="38" cy="52" r="1.3" />
+            <circle cx="52" cy="60" r="1.6" />
+            <circle cx="44" cy="37" r="1.2" />
+            <circle cx="66" cy="46" r="1.3" />
+          </g>
+          <g fill="#a7cc74" opacity="0.55">
+            <circle cx="49" cy="45" r="1.1" />
+            <circle cx="55" cy="57" r="1.0" />
+            <circle cx="42" cy="49" r="0.9" />
+            <circle cx="60" cy="49" r="1.0" />
+            <circle cx="47" cy="62" r="0.9" />
+          </g>
+          <circle cx="50" cy="49" r="39" fill="url(#tdMateInner)" />
+          <g transform="rotate(-32 50 49)">
+            <rect x="47.6" y="-18" width="4.8" height="70" rx="2.4" fill="url(#tdMateBombilla)" stroke="#6d757e" strokeWidth="0.6" />
+            <ellipse cx="50" cy="-16" rx="3.4" ry="2" fill="#e8ebef" stroke="#6d757e" strokeWidth="0.5" />
+            <circle cx="50" cy="46" r="4" fill="#c7ced6" stroke="#6d757e" strokeWidth="0.7" />
+            <circle cx="49" cy="45" r="1.4" fill="#eef1f4" />
+          </g>
+        </svg>
+
+        <svg
+          viewBox="0 0 120 175"
+          className="table-decor__yerba-set"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <defs>
+            <linearGradient id="tdBagPaper" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#f3f4ec" />
+              <stop offset="55%" stopColor="#e2e6d7" />
+              <stop offset="100%" stopColor="#c4cab4" />
+            </linearGradient>
+            <linearGradient id="tdBagGreen" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#368a58" />
+              <stop offset="100%" stopColor="#124a2b" />
+            </linearGradient>
+            <linearGradient id="tdSteel" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#fbfcfd" />
+              <stop offset="42%" stopColor="#c6cdd5" />
+              <stop offset="56%" stopColor="#eef1f4" />
+              <stop offset="100%" stopColor="#818a94" />
+            </linearGradient>
+            <radialGradient id="tdLid" cx="38%" cy="32%" r="72%">
+              <stop offset="0%" stopColor="#5b626c" />
+              <stop offset="100%" stopColor="#22272d" />
+            </radialGradient>
+          </defs>
+
+          <g>
+            <ellipse cx="63" cy="50" rx="41" ry="39" fill="rgba(0,0,0,0.32)" />
+            <circle cx="60" cy="44" r="40" fill="url(#tdSteel)" stroke="#5a626c" strokeWidth="1.5" />
+            <path d="M26 34 A40 40 0 0 1 40 13" stroke="#ffffff" strokeWidth="4.5" fill="none" opacity="0.65" strokeLinecap="round" />
+            <circle cx="60" cy="44" r="30" fill="url(#tdLid)" stroke="#0e1318" strokeWidth="2.5" />
+            <circle cx="60" cy="44" r="14" fill="#454c55" stroke="#717a84" strokeWidth="1.6" />
+            <circle cx="55.5" cy="39" r="3.4" fill="#8a939d" opacity="0.9" />
+            <rect x="85" y="37" width="13" height="9" rx="4.5" fill="#3a4048" stroke="#0e1318" strokeWidth="1.6" />
+          </g>
+
+          <g>
+            <rect x="22" y="101" width="82" height="68" rx="10" fill="rgba(0,0,0,0.3)" />
+            <rect x="18" y="96" width="82" height="68" rx="10" fill="url(#tdBagPaper)" stroke="#8f9680" strokeWidth="1.6" />
+            <rect x="18" y="96" width="82" height="13" rx="6.5" fill="#cfd3c0" />
+            <line x1="22" y1="103" x2="96" y2="103" stroke="#a6ab95" strokeWidth="1.4" />
+            <rect x="26" y="117" width="66" height="38" rx="5" fill="url(#tdBagGreen)" stroke="#0e3a22" strokeWidth="1.6" />
+            <rect x="26" y="117" width="66" height="8" rx="4" fill="#e9c43c" />
+            <text x="59" y="144" textAnchor="middle" fontSize="13" fontWeight="800" fontFamily="Arial, sans-serif" fill="#ffffff">YERBA</text>
+            <text x="59" y="153" textAnchor="middle" fontSize="6.5" fontWeight="600" fontFamily="Arial, sans-serif" fill="#bfe3c9">MATE · 1 kg</text>
+          </g>
+        </svg>
+
+        <Image
+          src="/Cartas%202.png"
+          alt=""
+          width={1248}
+          height={831}
+          sizes="(max-width: 1023px) 110px, 140px"
+          className="table-decor__cartas2"
+        />
+      </div>
+
+      <Image
+        src="/cartas.png"
+        alt=""
+        aria-hidden="true"
+        width={2496}
+        height={1664}
+        sizes="(max-width: 640px) 92px, 145px"
+        className="table-decor__cartas"
+      />
+
       <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-[1180px] flex-1 flex-col">
         {managerOpen ? (
           <DeckManager
@@ -175,7 +305,7 @@ export function TrucoBoard() {
                     type="button"
                     onClick={abrirReglas}
                     disabled={!hydrated}
-                    aria-label="CÃ³mo se juega"
+                    aria-label="Cómo se juega"
                     aria-describedby={showRulesHint ? "rules-hint" : undefined}
                     className="icon-btn"
                   >
@@ -193,10 +323,10 @@ export function TrucoBoard() {
                         className="absolute -top-1.5 right-5 h-3 w-3 rotate-45 border-l border-t border-gold-300/35 bg-[#16412e]"
                       />
                       <p className="text-[0.72rem] font-semibold leading-snug text-ivory">
-                        Â¿Primera vez por acÃ¡?
+                        ¿Primera vez por acá?
                       </p>
                       <p className="mt-1 text-[0.66rem] leading-relaxed text-ivory/72">
-                        Si tenÃ©s dudas, tocÃ¡ acÃ¡ para ver las instrucciones.
+                        Si tenés dudas, tocá acá para ver las instrucciones.
                       </p>
                       <button
                         type="button"
@@ -223,7 +353,7 @@ export function TrucoBoard() {
                   type="button"
                   onClick={() => setSettingsOpen(true)}
                   disabled={!hydrated}
-                  aria-label="ConfiguraciÃ³n"
+                  aria-label="Configuración"
                   className="icon-btn"
                 >
                   <GearIcon className="h-[1.15rem] w-[1.15rem] md:h-5 md:w-5" />
